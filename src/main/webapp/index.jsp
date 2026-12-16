@@ -1,11 +1,10 @@
-<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-
     <title>50/30/20 Budgeting App</title>
 
     <style>
@@ -64,16 +63,16 @@
             border-radius: 5px;
         }
 
-        .error {
-            color: #9c1c1c;
-            background-color: #ffe6e6;
-            padding: 10px;
-            margin-top: 15px;
-        }
-
         .category {
             border-bottom: 1px solid #ccc;
             padding: 10px 0;
+        }
+
+        .error {
+            background-color: #ffe6e6;
+            color: #9c1c1c;
+            padding: 12px;
+            margin-top: 15px;
         }
     </style>
 </head>
@@ -118,49 +117,37 @@
 
     </form>
 
-    <%
-        if (request.getAttribute("error") != null) {
-    %>
+    <% if (request.getAttribute("error") != null) { %>
 
-    <div class="error" role="alert">
-        Please check your information and try again.
-    </div>
+        <div class="error" role="alert">
+            Please check your information and try again.
+        </div>
 
-    <%
-        }
-    %>
+    <% } %>
 
-    <%
-        if (request.getAttribute("budget") != null) {
-    %>
+    <% if (request.getAttribute("budget") != null) { %>
 
     <div class="results">
 
         <h2>Your Budget Summary</h2>
 
         <p>
-            Monthly Income:
-            $${budget.income}
+            Username: ${username}
+        </p>
+
+        <p>
+            Monthly Income: $${income}
         </p>
 
         <div class="category">
 
             <h3>Needs (50%)</h3>
 
-            <p>
-                Budget:
-                $${budget.needsBudget}
-            </p>
+            <p>Budget: $${needsBudget}</p>
 
-            <p>
-                Spent:
-                $${manager.getTotalSpent('NEEDS')}
-            </p>
+            <p>Spent: $${needsSpent}</p>
 
-            <p>
-                Remaining:
-                $${manager.getRemainingBudget('NEEDS', budget)}
-            </p>
+            <p>Remaining: $${needsRemaining}</p>
 
         </div>
 
@@ -168,20 +155,11 @@
 
             <h3>Wants (30%)</h3>
 
-            <p>
-                Budget:
-                $${budget.wantsBudget}
-            </p>
+            <p>Budget: $${wantsBudget}</p>
 
-            <p>
-                Spent:
-                $${manager.getTotalSpent('WANTS')}
-            </p>
+            <p>Spent: $${wantsSpent}</p>
 
-            <p>
-                Remaining:
-                $${manager.getRemainingBudget('WANTS', budget)}
-            </p>
+            <p>Remaining: $${wantsRemaining}</p>
 
         </div>
 
@@ -189,33 +167,21 @@
 
             <h3>Savings (20%)</h3>
 
-            <p>
-                Budget:
-                $${budget.savingsBudget}
-            </p>
+            <p>Budget: $${savingsBudget}</p>
 
-            <p>
-                Recorded:
-                $${manager.getTotalSpent('SAVINGS')}
-            </p>
+            <p>Recorded: $${savingsSpent}</p>
 
-            <p>
-                Remaining:
-                $${manager.getRemainingBudget('SAVINGS', budget)}
-            </p>
+            <p>Remaining: $${savingsRemaining}</p>
 
         </div>
 
         <h3>
-            Total Expenses Recorded:
-            ${manager.expenses.size()}
+            Total Expenses Recorded: ${expenseCount}
         </h3>
 
     </div>
 
-    <%
-        }
-    %>
+    <% } %>
 
     <h2>Add an Expense</h2>
 
