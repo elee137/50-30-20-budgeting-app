@@ -1,4 +1,3 @@
-
 public class Budget {
 
     private double income;
