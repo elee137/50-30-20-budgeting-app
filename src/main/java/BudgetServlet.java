@@ -111,14 +111,54 @@ public class BudgetServlet extends HttpServlet {
 
         if (user != null && manager != null) {
 
-            Budget budget =
-                    new Budget(user.getMonthlyIncome());
+    Budget budget = new Budget(user.getMonthlyIncome());
 
-            request.setAttribute("user", user);
-            request.setAttribute("budget", budget);
-            request.setAttribute("manager", manager);
-        }
+    // User information
+    request.setAttribute("username", user.getUsername());
+    request.setAttribute("income", user.getMonthlyIncome());
 
+    // Budget allocations
+    request.setAttribute("needsBudget",
+            budget.getNeedsBudget());
+
+    request.setAttribute("wantsBudget",
+            budget.getWantsBudget());
+
+    request.setAttribute("savingsBudget",
+            budget.getSavingsBudget());
+
+    // Total spending
+    request.setAttribute("needsSpent",
+            manager.getTotalSpent(ExpenseCategory.NEEDS));
+
+    request.setAttribute("wantsSpent",
+            manager.getTotalSpent(ExpenseCategory.WANTS));
+
+    request.setAttribute("savingsSpent",
+            manager.getTotalSpent(ExpenseCategory.SAVINGS));
+
+    // Remaining balances
+    request.setAttribute("needsRemaining",
+            manager.getRemainingBudget(
+                    ExpenseCategory.NEEDS, budget));
+
+    request.setAttribute("wantsRemaining",
+            manager.getRemainingBudget(
+                    ExpenseCategory.WANTS, budget));
+
+    request.setAttribute("savingsRemaining",
+            manager.getRemainingBudget(
+                    ExpenseCategory.SAVINGS, budget));
+
+    // Number of recorded expenses
+    request.setAttribute("expenseCount",
+            manager.getExpenses().size());
+
+    // Keep existing attributes available
+    request.setAttribute("user", user);
+    request.setAttribute("budget", budget);
+    request.setAttribute("manager", manager);
+}
         request.getRequestDispatcher("/index.jsp")
                 .forward(request, response);
     }
