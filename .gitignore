@@ -1,0 +1,14 @@
+
+# Apache Tomcat
+apache-tomcat-10.1.52/
+apache-tomcat-10.1.52.tar.gz
+
+# Saved user information
+data/
+
+# Maven build output
+target/
+
+# Temporary files
+*.log
+*.bak

@@ -26,20 +26,23 @@ public class BudgetServlet extends HttpServlet {
 
             if ("/calculate".equals(action)) {
 
-                String username = request.getParameter("username");
+                String username =
+                        request.getParameter("username");
 
                 if (username == null ||
                         !username.matches("[a-zA-Z0-9_-]+")) {
+
                     throw new IllegalArgumentException(
-                            "Enter a valid username using letters, numbers, underscores, or hyphens.");
+                            "Enter a valid username.");
                 }
 
                 double income = Double.parseDouble(
                         request.getParameter("income"));
 
                 if (!Double.isFinite(income) || income < 0) {
+
                     throw new IllegalArgumentException(
-                            "Income must be a valid non-negative number.");
+                            "Income must be non-negative.");
                 }
 
                 User user = new User(username, income);
@@ -49,6 +52,13 @@ public class BudgetServlet extends HttpServlet {
                 DataManager dataManager =
                         new DataManager(user, manager);
 
+                // Load previously saved information
+                dataManager.load();
+
+                user = dataManager.getUser();
+                manager = dataManager.getBudgetManager();
+
+                // Save new users
                 dataManager.save();
 
                 session.setAttribute("user", user);
@@ -56,12 +66,14 @@ public class BudgetServlet extends HttpServlet {
 
             } else if ("/addExpense".equals(action)) {
 
-                User user = (User) session.getAttribute("user");
+                User user =
+                        (User) session.getAttribute("user");
 
                 BudgetManager manager =
                         (BudgetManager) session.getAttribute("manager");
 
                 if (user == null || manager == null) {
+
                     throw new IllegalArgumentException(
                             "Please calculate your budget first.");
                 }
@@ -71,6 +83,7 @@ public class BudgetServlet extends HttpServlet {
 
                 if (description == null ||
                         description.trim().isEmpty()) {
+
                     throw new IllegalArgumentException(
                             "Enter an expense description.");
                 }
@@ -79,6 +92,7 @@ public class BudgetServlet extends HttpServlet {
                         request.getParameter("amount"));
 
                 if (!Double.isFinite(amount) || amount <= 0) {
+
                     throw new IllegalArgumentException(
                             "Expense amount must be greater than zero.");
                 }
@@ -92,6 +106,7 @@ public class BudgetServlet extends HttpServlet {
 
                 manager.addExpense(expense);
 
+                // Save expenses automatically
                 DataManager dataManager =
                         new DataManager(user, manager);
 
@@ -100,65 +115,106 @@ public class BudgetServlet extends HttpServlet {
 
         } catch (IllegalArgumentException e) {
 
-            request.setAttribute("error", e.getMessage());
-
+            session.setAttribute(
+                    "errorMessage", e.getMessage());
         }
 
-        User user = (User) session.getAttribute("user");
+        // Redirect instead of forwarding POST
+        response.sendRedirect(
+                request.getContextPath() + "/calculate");
+    }
 
-        BudgetManager manager =
-                (BudgetManager) session.getAttribute("manager");
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
 
-        if (user != null && manager != null) {
+        HttpSession session = request.getSession(false);
 
-    Budget budget = new Budget(user.getMonthlyIncome());
+        if (session != null) {
 
-    // User information
-    request.setAttribute("username", user.getUsername());
-    request.setAttribute("income", user.getMonthlyIncome());
+            String errorMessage =
+                    (String) session.getAttribute("errorMessage");
 
-    // Budget allocations
-    request.setAttribute("needsBudget",
-            budget.getNeedsBudget());
+            if (errorMessage != null) {
 
-    request.setAttribute("wantsBudget",
-            budget.getWantsBudget());
+                request.setAttribute("error", errorMessage);
 
-    request.setAttribute("savingsBudget",
-            budget.getSavingsBudget());
+                session.removeAttribute("errorMessage");
+            }
 
-    // Total spending
-    request.setAttribute("needsSpent",
-            manager.getTotalSpent(ExpenseCategory.NEEDS));
+            User user =
+                    (User) session.getAttribute("user");
 
-    request.setAttribute("wantsSpent",
-            manager.getTotalSpent(ExpenseCategory.WANTS));
+            BudgetManager manager =
+                    (BudgetManager) session.getAttribute("manager");
 
-    request.setAttribute("savingsSpent",
-            manager.getTotalSpent(ExpenseCategory.SAVINGS));
+            if (user != null && manager != null) {
 
-    // Remaining balances
-    request.setAttribute("needsRemaining",
-            manager.getRemainingBudget(
-                    ExpenseCategory.NEEDS, budget));
+                Budget budget =
+                        new Budget(user.getMonthlyIncome());
 
-    request.setAttribute("wantsRemaining",
-            manager.getRemainingBudget(
-                    ExpenseCategory.WANTS, budget));
+                // User information
+                request.setAttribute(
+                        "username", user.getUsername());
 
-    request.setAttribute("savingsRemaining",
-            manager.getRemainingBudget(
-                    ExpenseCategory.SAVINGS, budget));
+                request.setAttribute(
+                        "income", user.getMonthlyIncome());
 
-    // Number of recorded expenses
-    request.setAttribute("expenseCount",
-            manager.getExpenses().size());
+                // Budget allocations
+                request.setAttribute(
+                        "needsBudget", budget.getNeedsBudget());
 
-    // Keep existing attributes available
-    request.setAttribute("user", user);
-    request.setAttribute("budget", budget);
-    request.setAttribute("manager", manager);
-}
+                request.setAttribute(
+                        "wantsBudget", budget.getWantsBudget());
+
+                request.setAttribute(
+                        "savingsBudget", budget.getSavingsBudget());
+
+                // Spending totals
+                request.setAttribute(
+                        "needsSpent",
+                        manager.getTotalSpent(
+                                ExpenseCategory.NEEDS));
+
+                request.setAttribute(
+                        "wantsSpent",
+                        manager.getTotalSpent(
+                                ExpenseCategory.WANTS));
+
+                request.setAttribute(
+                        "savingsSpent",
+                        manager.getTotalSpent(
+                                ExpenseCategory.SAVINGS));
+
+                // Remaining balances
+                request.setAttribute(
+                        "needsRemaining",
+                        manager.getRemainingBudget(
+                                ExpenseCategory.NEEDS, budget));
+
+                request.setAttribute(
+                        "wantsRemaining",
+                        manager.getRemainingBudget(
+                                ExpenseCategory.WANTS, budget));
+
+                request.setAttribute(
+                        "savingsRemaining",
+                        manager.getRemainingBudget(
+                                ExpenseCategory.SAVINGS, budget));
+
+                // Number of expenses
+                request.setAttribute(
+                        "expenseCount",
+                        manager.getExpenses().size());
+
+                request.setAttribute("user", user);
+                request.setAttribute("budget", budget);
+                request.setAttribute("manager", manager);
+            }
+        }
+
         request.getRequestDispatcher("/index.jsp")
                 .forward(request, response);
     }
