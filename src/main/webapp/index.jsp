@@ -1,9 +1,11 @@
 <%@ page contentType="text/html; charset=UTF-8" %>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
+
     <title>50/30/20 Budgeting App</title>
 
     <style>
@@ -15,8 +17,8 @@
         }
 
         .container {
-            max-width: 700px;
-            margin: 40px auto;
+            max-width: 750px;
+            margin: 30px auto;
             background: white;
             padding: 30px;
             border-radius: 10px;
@@ -57,9 +59,21 @@
 
         .results {
             background-color: #e8f4ff;
-            padding: 15px;
+            padding: 20px;
             margin-top: 20px;
             border-radius: 5px;
+        }
+
+        .error {
+            color: #9c1c1c;
+            background-color: #ffe6e6;
+            padding: 10px;
+            margin-top: 15px;
+        }
+
+        .category {
+            border-bottom: 1px solid #ccc;
+            padding: 10px 0;
         }
     </style>
 </head>
@@ -78,15 +92,19 @@
 
     <h2>Enter Your Information</h2>
 
-    <form action="calculate" method="post">
+    <form action="${pageContext.request.contextPath}/calculate"
+          method="post">
 
         <label for="username">Username:</label>
+
         <input type="text"
                id="username"
                name="username"
+               pattern="[A-Za-z0-9_-]+"
                required>
 
         <label for="income">Monthly Income:</label>
+
         <input type="number"
                id="income"
                name="income"
@@ -100,19 +118,109 @@
 
     </form>
 
+    <%
+        if (request.getAttribute("error") != null) {
+    %>
+
+    <div class="error" role="alert">
+        Please check your information and try again.
+    </div>
+
+    <%
+        }
+    %>
+
+    <%
+        if (request.getAttribute("budget") != null) {
+    %>
+
     <div class="results">
 
-        <h2>Budget Summary</h2>
+        <h2>Your Budget Summary</h2>
 
-        <p>Needs (50%):</p>
-        <p>Wants (30%):</p>
-        <p>Savings (20%):</p>
+        <p>
+            Monthly Income:
+            $${budget.income}
+        </p>
+
+        <div class="category">
+
+            <h3>Needs (50%)</h3>
+
+            <p>
+                Budget:
+                $${budget.needsBudget}
+            </p>
+
+            <p>
+                Spent:
+                $${manager.getTotalSpent('NEEDS')}
+            </p>
+
+            <p>
+                Remaining:
+                $${manager.getRemainingBudget('NEEDS', budget)}
+            </p>
+
+        </div>
+
+        <div class="category">
+
+            <h3>Wants (30%)</h3>
+
+            <p>
+                Budget:
+                $${budget.wantsBudget}
+            </p>
+
+            <p>
+                Spent:
+                $${manager.getTotalSpent('WANTS')}
+            </p>
+
+            <p>
+                Remaining:
+                $${manager.getRemainingBudget('WANTS', budget)}
+            </p>
+
+        </div>
+
+        <div class="category">
+
+            <h3>Savings (20%)</h3>
+
+            <p>
+                Budget:
+                $${budget.savingsBudget}
+            </p>
+
+            <p>
+                Recorded:
+                $${manager.getTotalSpent('SAVINGS')}
+            </p>
+
+            <p>
+                Remaining:
+                $${manager.getRemainingBudget('SAVINGS', budget)}
+            </p>
+
+        </div>
+
+        <h3>
+            Total Expenses Recorded:
+            ${manager.expenses.size()}
+        </h3>
 
     </div>
 
+    <%
+        }
+    %>
+
     <h2>Add an Expense</h2>
 
-    <form action="addExpense" method="post">
+    <form action="${pageContext.request.contextPath}/addExpense"
+          method="post">
 
         <label for="description">
             Expense Description:
@@ -141,7 +249,9 @@
         <select id="category" name="category">
 
             <option value="NEEDS">Needs</option>
+
             <option value="WANTS">Wants</option>
+
             <option value="SAVINGS">Savings</option>
 
         </select>
