@@ -6,13 +6,16 @@ public class Main {
 
         Budget budget = new Budget(user.getMonthlyIncome());
 
-        System.out.println("Needs: $" +
-                budget.getNeedsBudget());
+        System.out.println("50/30/20 Budgeting Application");
+        System.out.println("-----------------------------");
 
-        System.out.println("Wants: $" +
-                budget.getWantsBudget());
+        System.out.println("User: " + user.getUsername());
+        System.out.println("Monthly Income: $" + user.getMonthlyIncome());
 
-        System.out.println("Savings: $" +
-                budget.getSavingsBudget());
+        System.out.println("-----------------------------");
+
+        System.out.println("Needs (50%): $" + budget.getNeedsBudget());
+        System.out.println("Wants (30%): $" + budget.getWantsBudget());
+        System.out.println("Savings (20%): $" + budget.getSavingsBudget());
     }
 }
