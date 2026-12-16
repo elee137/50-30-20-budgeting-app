@@ -1,0 +1,125 @@
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+
+@WebServlet({"/calculate", "/addExpense"})
+public class BudgetServlet extends HttpServlet {
+
+    @Override
+    protected void doPost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        HttpSession session = request.getSession();
+
+        String action = request.getServletPath();
+
+        try {
+
+            if ("/calculate".equals(action)) {
+
+                String username = request.getParameter("username");
+
+                if (username == null ||
+                        !username.matches("[a-zA-Z0-9_-]+")) {
+                    throw new IllegalArgumentException(
+                            "Enter a valid username using letters, numbers, underscores, or hyphens.");
+                }
+
+                double income = Double.parseDouble(
+                        request.getParameter("income"));
+
+                if (!Double.isFinite(income) || income < 0) {
+                    throw new IllegalArgumentException(
+                            "Income must be a valid non-negative number.");
+                }
+
+                User user = new User(username, income);
+
+                BudgetManager manager = new BudgetManager();
+
+                DataManager dataManager =
+                        new DataManager(user, manager);
+
+                dataManager.save();
+
+                session.setAttribute("user", user);
+                session.setAttribute("manager", manager);
+
+            } else if ("/addExpense".equals(action)) {
+
+                User user = (User) session.getAttribute("user");
+
+                BudgetManager manager =
+                        (BudgetManager) session.getAttribute("manager");
+
+                if (user == null || manager == null) {
+                    throw new IllegalArgumentException(
+                            "Please calculate your budget first.");
+                }
+
+                String description =
+                        request.getParameter("description");
+
+                if (description == null ||
+                        description.trim().isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Enter an expense description.");
+                }
+
+                double amount = Double.parseDouble(
+                        request.getParameter("amount"));
+
+                if (!Double.isFinite(amount) || amount <= 0) {
+                    throw new IllegalArgumentException(
+                            "Expense amount must be greater than zero.");
+                }
+
+                ExpenseCategory category =
+                        ExpenseCategory.valueOf(
+                                request.getParameter("category"));
+
+                Expense expense = new Expense(
+                        description, amount, category);
+
+                manager.addExpense(expense);
+
+                DataManager dataManager =
+                        new DataManager(user, manager);
+
+                dataManager.save();
+            }
+
+        } catch (IllegalArgumentException e) {
+
+            request.setAttribute("error", e.getMessage());
+
+        }
+
+        User user = (User) session.getAttribute("user");
+
+        BudgetManager manager =
+                (BudgetManager) session.getAttribute("manager");
+
+        if (user != null && manager != null) {
+
+            Budget budget =
+                    new Budget(user.getMonthlyIncome());
+
+            request.setAttribute("user", user);
+            request.setAttribute("budget", budget);
+            request.setAttribute("manager", manager);
+        }
+
+        request.getRequestDispatcher("/index.jsp")
+                .forward(request, response);
+    }
+}
